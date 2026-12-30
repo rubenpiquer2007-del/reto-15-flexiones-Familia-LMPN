@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reto 15 flexiones</title>
+<meta name="description" content="Un vídeo al día, 15 flexiones y todo el grupo mirando.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c93a22">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--track:light-dark(#c93a22,#a52c18);--deep:light-dark(#8f2412,#6f1b0d);--bg:light-dark(#fff,#1c0f0c);--ink:light-dark(#2a100a,#fbeae5);--soft:light-dark(#745249,#c9a79e);--line:light-dark(#e6d3cd,#4a2c25);--empty:light-dark(#f7ebe7,#2b1814);--go:#ffd83d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,#clock,.n,.day b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--track);color:#fff;padding-block:24px 0}
+h1{font-size:clamp(32px,6vw,46px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.who{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}
+button,.btn{font:600 16px/1.2 Barlow,system-ui,sans-serif;min-height:44px;padding:10px 18px;border:0;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.main{background:var(--go);color:#2a100a}.ghost{background:none;color:inherit;border:2px solid currentColor}
+.text{background:none;color:inherit;text-decoration:underline;padding-inline:4px;text-underline-offset:3px}
+button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid var(--go);outline-offset:3px}
+button:disabled{opacity:.6;cursor:default}
+.hero{display:grid;gap:20px;padding-block:20px 28px}
+#clock{font-size:clamp(76px,21vw,168px);font-variant-numeric:tabular-nums;line-height:.9}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.act input{position:absolute;opacity:0;width:1px;height:1px}
+@media(min-width:760px){.hero{grid-template-columns:auto minmax(0,1fr);align-items:end;gap:40px}}
+.lanes{background:var(--deep)}
+.lanes li{border-top:3px solid #fff;color:#fff}.lanes li:last-child{border-bottom:3px solid #fff}
+.lane{display:grid;grid-template-columns:minmax(0,9.5em) minmax(24px,1fr) auto;gap:14px;align-items:center;min-height:60px}
+.n{font-size:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:16px;border-radius:8px;background:#ffffff2e;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--go);transition:width .6s}.ok .bar i{width:100%}
+.s{text-align:right;line-height:1.25}.s small{display:block;font-size:14px}
+.note{padding-block:20px}
+form{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+label{display:block;font-weight:600}
+#join input{font:500 18px Barlow,system-ui,sans-serif;min-height:48px;padding:8px 14px;border:0;border-radius:6px;background:#fff;color:#2a100a;flex:1 1 200px;max-width:340px}
+main{padding-block:32px 56px}
+h2{font-size:34px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:16px 4px}
+.day{flex:none;flex-direction:column;background:var(--empty);color:var(--ink);padding:8px 14px;min-width:78px;font-size:14px}.day b{font-size:24px}
+.day[aria-pressed=true]{background:var(--track);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:20px}
+.frame{aspect-ratio:3/4;border-radius:8px;background:var(--empty);display:grid;place-items:center;overflow:hidden;color:var(--soft);text-align:center;padding:16px}
+.frame.has{padding:0;background:#120705}.frame video{width:100%;height:100%;object-fit:contain;display:block}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}.cap .n{font-size:24px}.cap span{color:var(--soft)}
+#work{display:flex;gap:16px;align-items:center;margin-top:16px}#work canvas{width:72px;border-radius:6px;background:#0004}
+progress{width:100%;height:12px;accent-color:var(--go)}
+#msg{margin-top:12px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:480px){.frame:not(.has){aspect-ratio:auto;min-height:92px}.lane{grid-template-columns:minmax(0,5.5em) minmax(20px,1fr) auto;gap:10px}.n{font-size:23px}}
+</style></head><body>
+<header><div class="in">
+ <div class="top"><h1>Reto 15 flexiones</h1>
+  <div class="who" id="who" hidden><span id="hi"></span><button class="text" id="rename" type="button">Cambiar nombre</button></div></div>
+ <div class="hero">
+  <div><div id="clock" role="timer">--:--:--</div></div>
+  <div>
+   <p id="lead">Cargando el reto…</p>
+   <form id="join" hidden><label for="name" style="flex-basis:100%">¿Cómo te llamas?</label>
+    <input type="text" id="name" maxlength="24" autocomplete="given-name" placeholder="Tu nombre" required>
+    <span id="codebox" style="flex:1 1 200px;display:flex"><input type="password" id="code" aria-label="Código del grupo" placeholder="Código del grupo" maxlength="60" autocomplete="current-password"></span>
+    <button class="main" id="enter">Entrar al reto</button><button class="ghost" id="cancel" type="button" hidden>Cancelar</button></form>
+   <div class="act" id="act" hidden>
+    <label class="btn main">Grabar vídeo<input type="file" id="rec" accept="video/*" capture="user"></label>
+    <label class="btn ghost">Elegir de la galería<input type="file" id="pick" accept="video/*"></label></div>
+   <div id="work" hidden><canvas id="cv" width="72" height="96"></canvas><div style="flex:1"><p id="step"></p><progress id="bar" max="1"></progress></div></div>
+   <p id="msg" role="status"></p>
+  </div>
+ </div></div>
+ <div class="lanes" id="board" hidden><div class="in"><ul id="lanes"></ul></div></div>
+</header>
+<main class="in" id="main" hidden>
+ <div class="head"><div><h2 id="title">Vídeos de hoy</h2><p id="sum"></p></div><button class="ghost" id="copy" type="button" hidden>Copiar aviso para WhatsApp</button></div>
+ <div class="days" id="days" aria-label="Elegir día"></div>
+ <div id="grid"></div>
+</main>
+<script src="vendor/supabase.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>
