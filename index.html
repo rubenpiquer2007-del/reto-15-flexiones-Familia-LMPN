@@ -52,6 +52,10 @@ h2{font-size:34px}
 #work{display:flex;gap:16px;align-items:center;margin-top:16px}#work canvas{width:72px;border-radius:6px;background:#0004}
 progress{width:100%;height:12px;accent-color:var(--go)}
 #msg{margin-top:12px;font-weight:600}
+#fails{margin-top:48px}#fails li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 16px;align-items:center;padding:14px 0;border-top:2px solid var(--line)}
+#fails ul{margin-top:16px;border-bottom:2px solid var(--line)}#fails .x{font:700 52px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;color:light-dark(#c93a22,#ff8a72)}#fails .x.zero{color:var(--soft)}
+#fails .n{font-size:26px}#fails p{color:var(--soft)}#fails summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}#fails summary:focus-visible{outline:3px solid var(--track)}
+#fails .dates{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}#fails .dates span{background:var(--empty);border-radius:6px;padding:4px 10px;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:480px){.frame:not(.has){aspect-ratio:auto;min-height:92px}.lane{grid-template-columns:minmax(0,5.5em) minmax(20px,1fr) auto;gap:10px}.n{font-size:23px}}
 </style></head><body>
@@ -79,5 +83,6 @@ progress{width:100%;height:12px;accent-color:var(--go)}
  <div class="head"><div><h2 id="title">Vídeos de hoy</h2><p id="sum"></p></div><button class="ghost" id="copy" type="button" hidden>Copiar aviso para WhatsApp</button></div>
  <div class="days" id="days" aria-label="Elegir día"></div>
  <div id="grid"></div>
+ <section id="fails"><h2>Fallos</h2><p>Días cerrados sin mandar vídeo. El de hoy no cuenta hasta las 3:00.</p><ul id="faillist"></ul></section>
 </main>
 <script src="vendor/supabase.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>

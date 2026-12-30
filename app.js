@@ -51,8 +51,19 @@ function render(){
   const c=el('div',{className:'cap'},el('span',{className:'n',style:'color:var(--ink)',textContent:p.name}));
   if(v&&now&&p.id===uid){const b=el('button',{type:'button',className:'text',textContent:armed===p.id?'¿Seguro? Borrar':'Borrar'});b.onclick=()=>armed===p.id?erase(v):(armed=p.id,render());c.append(b)}else if(v)c.append(el('span',{textContent:time(v.sent_at)}));
   const a=el('article',{},f,c);a.dataset.k=k;return a});
+ fails();
  const keep=new Set(next);[...g.children].forEach(c=>keep.has(c)||c.remove());
  next.forEach((c,i)=>{if(g.children[i]!==c)g.insertBefore(c,g.children[i]||null)});
+}
+// Fallos: días ya cerrados, desde que cada uno entró, sin vídeo.
+const opened=new Set();let failSig='';
+function fails(){
+ const R=members.map(p=>{const miss=[];let total=0;for(let d=add(today,-1);d>=p.joined;d=add(d,-1)){total++;if(!vid(p.id,d))miss.push(d)}return{p,miss,total}}).sort((a,b)=>b.miss.length-a.miss.length||a.p.name.localeCompare(b.p.name,'es'));
+ const k=JSON.stringify(R);if(k===failSig)return;failSig=k;
+ $('faillist').replaceChildren(...R.map(({p,miss,total})=>{const n=miss.length,b=el('div',{},el('div',{className:'n',textContent:p.name}),el('p',{textContent:!total?'Acaba de empezar.':'Ha cumplido '+(total-n)+' de '+total+(total===1?' día.':' días.')}));
+  if(n){const x=el('details',{open:opened.has(p.id)},el('summary',{textContent:'Ver qué días falló'}),el('div',{className:'dates'},...miss.map(d=>el('span',{textContent:nice(d,{weekday:'short',day:'numeric',month:'short',...(d.slice(0,4)!==today.slice(0,4)&&{year:'numeric'})})}))));
+   x.ontoggle=()=>x.open?opened.add(p.id):opened.delete(p.id);b.append(x)}
+  const c=el('span',{className:'x'+(n?'':' zero'),textContent:n});c.setAttribute('aria-label',n+(n===1?' fallo':' fallos'));return el('li',{},c,b)}));
 }
 // Enlaces privados que caducan a las 24 horas.
 async function sign(){
