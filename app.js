@@ -80,7 +80,7 @@ async function load(){
    members=m.sort((a,b)=>a.name.localeCompare(b.name,'es'));videos=V;
   }
   if($('msg').textContent.startsWith('Sin conexión'))say('');
-  ready=true;render();if(uid){await sign();clean()}
+  ready=true;render();if(uid){initPush();await sign();clean()}
  }catch{say('Sin conexión con el reto. Lo intento otra vez en un momento.')}
 }
 // Libera espacio: la primera visita del día borra los archivos de más de 30 días.
@@ -138,6 +138,33 @@ async function send(file){
  busy=false;$('work').hidden=true;await load();render();
 }
 for(const i of['rec','pick'])$(i).onchange=e=>{const f=e.target.files[0];e.target.value='';send(f)};
+// Avisos: cuando quedan 5 h, 3 h, 1 h y 10 min, solo a quien aún no ha mandado el vídeo.
+let sub=null,pushOwner=null;
+const canPush='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+function bell(t){
+ $('push').hidden=!uid;
+ const ios=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ $('bell').hidden=!canPush;$('bell').textContent=sub?'Quitar avisos':'Activar avisos';
+ $('bellnote').textContent=t||(!canPush?(ios?'Para recibir avisos en iPhone, añade la app a la pantalla de inicio y ábrela desde su icono.':'Este navegador no admite avisos. Prueba con Chrome.'):sub?'Te avisaremos si te falta el vídeo y quedan 5 h, 3 h, 1 h o 10 min.':'Te avisamos cuando quede poco tiempo y no hayas mandado el vídeo.');
+}
+const saveSub=async()=>{const j=sub.toJSON();ok(await sb.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}));pushOwner=uid};
+async function initPush(){
+ if(pushOwner===uid)return;
+ if(canPush)try{const r=await navigator.serviceWorker.register('sw.js');sub=await r.pushManager.getSubscription();if(sub)await saveSub();pushOwner=uid}catch{}
+ bell();
+}
+$('bell').onclick=async()=>{$('bell').disabled=true;let t='';
+ try{
+  if(sub){const e=sub.endpoint;await sub.unsubscribe();sub=null;ok(await sb.rpc('drop_push',{p_endpoint:e}));t='Avisos quitados.'}
+  else if(await Notification.requestPermission()!=='granted')t='Los avisos están bloqueados. Permítelos en los ajustes del móvil o del navegador para esta web.';
+  else{
+   const r=await navigator.serviceWorker.ready,k=ok(await sb.rpc('push_key')).replace(/-/g,'+').replace(/_/g,'/');
+   sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0))});
+   try{await saveSub()}catch(e){await sub.unsubscribe();sub=null;throw e}
+   r.showNotification('Avisos activados',{body:'Así te avisaremos cuando quede poco tiempo.',icon:'icon-192.png',tag:'reto'}).catch(()=>{});
+  }
+ }catch{t='No se han podido cambiar los avisos. Prueba otra vez.'}
+ $('bell').disabled=false;bell(t)};
 $('rename').onclick=()=>{editing=true;$('name').value=me().name;render();$('name').focus()};
 $('cancel').onclick=()=>{editing=false;claim='';$('name').value='';say('');render()};
 $('name').oninput=()=>{if(claim){claim='';say('');render()}};
