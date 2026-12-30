@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
       const m = await db.from("members").select("name").eq("id", member).maybeSingle();
       if (m.error) throw m.error;
       if (!m.data) return Response.json({ sent: 0 });
-      note = { title: `${m.data.name} ha subido su vídeo`, body: "Entra a verlo.", tag: `video-${member}` };
+      note = { title: `¡${m.data.name} ha publicado el reto de hoy!`, body: "Entra a verlo.", tag: `video-${member}` };
       due = await db.rpc("other_pushes", { p_member: member });
       TTL = 6 * 3600;
     } else if (TITLES[mins]) {
