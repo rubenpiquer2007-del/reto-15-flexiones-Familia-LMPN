@@ -62,7 +62,7 @@ async function sign(){
 }
 async function load(){
  try{
-  uid=ok(await sb.rpc('my_member'));
+  uid=ok(await sb.auth.getSession()).session?ok(await sb.rpc('my_member')):null;
   if(uid){
    const m=ok(await sb.from('members').select('id,name,joined')),V=[];
    for(let i=0;;i+=1000){const p=ok(await sb.from('videos').select('member,day,path,sent_at').order('day',{ascending:false}).order('member').range(i,i+999));V.push(...p);if(p.length<1000)break}
