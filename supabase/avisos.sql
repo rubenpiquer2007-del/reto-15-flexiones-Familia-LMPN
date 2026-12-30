@@ -57,6 +57,34 @@ grant execute on function public.due_pushes() to service_role;
 
 select cron.schedule('reto-avisos', '*/10 * * * *', 'select public.reto_remind()');
 
+-- Aviso a los demás cuando alguien sube su vídeo: uno por persona y día, aunque lo borre y lo repita.
+grant select on public.members to service_role;
+create table if not exists public.video_notes(member uuid references public.members on delete cascade, day date, primary key(member, day));
+alter table public.video_notes enable row level security;
+revoke all on public.video_notes from anon, authenticated;
+insert into public.video_notes select member, day from public.videos on conflict do nothing;
+
+create or replace function public.other_pushes(p_member uuid) returns table(endpoint text, p256dh text, auth text)
+language sql stable security definer set search_path = '' as
+$$ select p.endpoint, p.p256dh, p.auth from public.pushes p join public.devices d on d.uid = p.uid where d.member <> p_member $$;
+
+create or replace function public.video_notify() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.video_notes values (new.member, new.day) on conflict do nothing;
+  if found then
+    perform net.http_post(url := 'https://ifecsoodzywocbtzpbaw.supabase.co/functions/v1/avisos',
+      body := jsonb_build_object('member', new.member),
+      headers := jsonb_build_object('Content-Type', 'application/json', 'x-reto', (select cron_secret from public.push_config)),
+      timeout_milliseconds := 60000);
+  end if;
+  return new;
+exception when others then return new; -- un fallo del aviso nunca impide subir el vídeo
+end $$;
+drop trigger if exists video_notify on public.videos;
+create trigger video_notify after insert on public.videos for each row execute function public.video_notify();
+revoke execute on function public.other_pushes(uuid), public.video_notify() from public, anon, authenticated;
+grant execute on function public.other_pushes(uuid) to service_role;
+
 -- La primera llamada crea las claves de los avisos.
 select net.http_post(url := 'https://ifecsoodzywocbtzpbaw.supabase.co/functions/v1/avisos', body := '{"mins":0}'::jsonb,
   headers := jsonb_build_object('Content-Type', 'application/json', 'x-reto', (select cron_secret from public.push_config)));

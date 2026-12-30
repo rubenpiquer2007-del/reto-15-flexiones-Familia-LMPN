@@ -138,14 +138,14 @@ async function send(file){
  busy=false;$('work').hidden=true;await load();render();
 }
 for(const i of['rec','pick'])$(i).onchange=e=>{const f=e.target.files[0];e.target.value='';send(f)};
-// Avisos: cuando quedan 5 h, 3 h, 1 h y 10 min, solo a quien aún no ha mandado el vídeo.
+// Avisos: cuando alguien sube su vídeo, y a 5 h, 3 h, 1 h y 10 min del cierre a quien le falta el suyo.
 let sub=null,pushOwner=null;
 const canPush='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 function bell(t){
  $('push').hidden=!uid;
  const ios=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  $('bell').hidden=!canPush;$('bell').textContent=sub?'Quitar avisos':'Activar avisos';
- $('bellnote').textContent=t||(!canPush?(ios?'Para recibir avisos en iPhone, añade la app a la pantalla de inicio y ábrela desde su icono.':'Este navegador no admite avisos. Prueba con Chrome.'):sub?'Te avisaremos si te falta el vídeo y quedan 5 h, 3 h, 1 h o 10 min.':'Te avisamos cuando quede poco tiempo y no hayas mandado el vídeo.');
+ $('bellnote').textContent=t||(!canPush?(ios?'Para recibir avisos en iPhone, añade la app a la pantalla de inicio y ábrela desde su icono.':'Este navegador no admite avisos. Prueba con Chrome.'):sub?'Te avisaremos cuando alguien suba su vídeo y, si te falta el tuyo, cuando queden 5 h, 3 h, 1 h y 10 min.':'Te avisamos cuando alguien suba su vídeo y cuando te quede poco tiempo.');
 }
 const saveSub=async()=>{const j=sub.toJSON();ok(await sb.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}));pushOwner=uid};
 async function initPush(){
@@ -161,7 +161,7 @@ $('bell').onclick=async()=>{$('bell').disabled=true;let t='';
    const r=await navigator.serviceWorker.ready,k=ok(await sb.rpc('push_key')).replace(/-/g,'+').replace(/_/g,'/');
    sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0))});
    try{await saveSub()}catch(e){await sub.unsubscribe();sub=null;throw e}
-   r.showNotification('Avisos activados',{body:'Así te avisaremos cuando quede poco tiempo.',icon:'icon-192.png',tag:'reto'}).catch(()=>{});
+   r.showNotification('Avisos activados',{body:'Así te llegarán los avisos del reto.',icon:'icon-192.png',tag:'reto'}).catch(()=>{});
   }
  }catch{t='No se han podido cambiar los avisos. Prueba otra vez.'}
  $('bell').disabled=false;bell(t)};
