@@ -133,11 +133,11 @@ $('name').oninput=()=>{if(claim){claim='';say('');render()}};
 $('join').onsubmit=async e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;$('enter').disabled=true;
  try{let r;
   if(editing)r=ok(await sb.rpc('rename_me',{p_name:name}));
-  else{const s=ok(await sb.auth.getSession());if(!s.session)ok(await sb.auth.signInAnonymously());
-   r=ok(await sb.rpc('join_reto',{p_code:$('code').value,p_name:name,p_claim:claim===name}))}
+  else{const d=ok(await sb.functions.invoke('entrar',{body:{code:$('code').value,name,claim:claim===name}}));r=d.status;
+   if(r==='ok')ok(await sb.auth.signInWithPassword({email:d.email,password:d.password}))}
   if(r==='ok'){editing=false;claim='';$('name').value=$('code').value='';say('');await load()}
   else if(r==='taken'&&!editing){claim=name;say('Ya hay alguien en el reto con el nombre '+name+'. ¿Eres tú, desde otro móvil? Si no, escribe otro nombre.');render()}
-  else say({taken:'Ese nombre ya está cogido.',code:'El código no es correcto.',many:'Demasiados intentos. Pide ayuda a quien creó el reto.',name:'Escribe un nombre de hasta 24 letras.'}[r]||'No se ha podido entrar. Prueba otra vez.');
+  else say({taken:'Ese nombre ya está cogido.',code:'El código no es correcto.',many:'Demasiados intentos fallidos. Espera una hora.',name:'Escribe un nombre de hasta 24 letras.'}[r]||'No se ha podido entrar. Prueba otra vez.');
  }catch{say('No se ha podido entrar. Revisa la conexión y prueba otra vez.')}
  $('enter').disabled=false};
 $('copy').onclick=async()=>{const t='Reto 15 flexiones: hoy faltan '+inDay(today).filter(p=>!vid(p.id,today)).map(p=>p.name).join(', ')+'. El día cierra a las 3:00.';

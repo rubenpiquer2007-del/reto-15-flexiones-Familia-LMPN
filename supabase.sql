@@ -15,7 +15,7 @@ create table if not exists public.videos(
 create table if not exists public.devices(
   uid uuid primary key references auth.users on delete cascade,
   member uuid not null references public.members on delete cascade);
-create table if not exists public.attempts(uid uuid primary key references auth.users on delete cascade, n int not null default 0);
+create table if not exists public.attempts(hour timestamptz primary key, n int not null default 0);
 create table if not exists public.secret(one boolean primary key default true check (one), code_hash text not null);
 
 -- El día del reto empieza a las 3:00, hora de Madrid.
@@ -25,20 +25,23 @@ $$ select ((now() at time zone 'Europe/Madrid') - interval '3 hours')::date $$;
 create or replace function public.my_member() returns uuid language sql stable security definer set search_path = '' as
 $$ select member from public.devices where uid = auth.uid() $$;
 
-create or replace function public.join_reto(p_code text, p_name text, p_claim boolean) returns text
+-- Solo la llama la función "entrar". Sin p_uid comprueba; con p_uid, además, apunta ese móvil.
+create or replace function public.join_reto(p_uid uuid, p_code text, p_name text, p_claim boolean) returns text
 language plpgsql security definer set search_path = '' as $$
-declare u uuid := auth.uid(); nm text := btrim(regexp_replace(p_name, '\s+', ' ', 'g')); m uuid; tries int;
+declare nm text := btrim(regexp_replace(p_name, '\s+', ' ', 'g')); m uuid; h timestamptz := date_trunc('hour', now());
 begin
-  if u is null then return 'auth'; end if;
   if nm is null or char_length(nm) not between 1 and 24 then return 'name'; end if;
-  insert into public.attempts as a values (u, 1) on conflict (uid) do update set n = a.n + 1 returning n into tries;
-  if tries > 10 then return 'many'; end if;
-  if not exists (select 1 from public.secret where code_hash = extensions.crypt(btrim(p_code), code_hash)) then return 'code'; end if;
-  delete from public.attempts where uid = u;
+  if (select n from public.attempts where hour = h) >= 100 then return 'many'; end if;
+  if not exists (select 1 from public.secret where code_hash = extensions.crypt(btrim(p_code), code_hash)) then
+    delete from public.attempts where hour < h;
+    insert into public.attempts as a values (h, 1) on conflict (hour) do update set n = a.n + 1;
+    return 'code';
+  end if;
   select id into m from public.members where lower(name) = lower(nm);
   if m is not null and not coalesce(p_claim, false) then return 'taken'; end if;
+  if p_uid is null then return 'ok'; end if;
   if m is null then insert into public.members(name, joined) values (nm, public.reto_day()) returning id into m; end if;
-  insert into public.devices values (u, m) on conflict (uid) do update set member = excluded.member;
+  insert into public.devices values (p_uid, m) on conflict (uid) do update set member = excluded.member;
   return 'ok';
 end $$;
 
@@ -87,10 +90,13 @@ create policy "solo el grupo" on public.members for select to authenticated usin
 drop policy if exists "solo el grupo" on public.videos;
 create policy "solo el grupo" on public.videos for select to authenticated using ((select public.my_member()) is not null);
 
-revoke execute on function public.reto_day(), public.my_member(), public.join_reto(text,text,boolean), public.rename_me(text),
+revoke execute on function public.reto_day(), public.my_member(), public.rename_me(text),
   public.send_video(text,date), public.delete_video(date), public.clean_old() from public, anon;
-grant execute on function public.reto_day(), public.my_member(), public.join_reto(text,text,boolean), public.rename_me(text),
+grant execute on function public.reto_day(), public.my_member(), public.rename_me(text),
   public.send_video(text,date), public.delete_video(date), public.clean_old() to authenticated;
+
+revoke execute on function public.join_reto(uuid,text,text,boolean) from public, anon, authenticated;
+grant execute on function public.join_reto(uuid,text,text,boolean) to service_role;
 
 -- Vídeos en privado: solo los ve el grupo y cada uno sube a su carpeta.
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
